@@ -1,0 +1,27 @@
+[
+  {
+    "id": "case_earbuds_running",
+    "query": "这款耳机适合跑步吗？",
+    "product_id": "P1001",
+    "expected_product_id": "P1001",
+    "required_keywords": ["IP54", "跑步", "防水"]
+  },
+  {
+    "id": "case_tablet_student",
+    "query": "适合学生记笔记和上网课的设备推荐哪个？",
+    "expected_product_id": "P1002",
+    "required_keywords": ["学生", "笔记", "网课"]
+  },
+  {
+    "id": "case_clean_pet",
+    "query": "家里有猫，哪款清洁设备能处理毛发？",
+    "expected_product_id": "P1004",
+    "required_keywords": ["猫", "毛发", "集尘"]
+  },
+  {
+    "id": "case_laptop_coding",
+    "query": "想买一台适合写代码的轻薄笔记本",
+    "expected_product_id": "P1005",
+    "required_keywords": ["写代码", "16GB", "SSD"]
+  }
+]

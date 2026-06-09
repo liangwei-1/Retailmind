@@ -1,0 +1,127 @@
+[
+  {
+    "id": "P1001",
+    "name": "AuroraBuds Pro 真无线降噪耳机",
+    "brand": "Aurora",
+    "category": "数码配件",
+    "price": 499,
+    "audience": ["通勤人群", "学生", "轻运动用户"],
+    "features": ["主动降噪", "通透模式", "蓝牙 5.3", "28 小时综合续航", "IP54 防尘防水"],
+    "specs": {
+      "battery": "单次 7 小时，搭配充电盒 28 小时",
+      "weight": "单耳 4.8g",
+      "noise_canceling": "最高 42dB 主动降噪",
+      "charging": "USB-C 快充，充电 10 分钟听歌 2 小时"
+    },
+    "faq": [
+      {
+        "question": "适合跑步使用吗？",
+        "answer": "耳机支持 IP54 防尘防水，轻运动和慢跑可以使用，但不建议游泳或长时间暴雨环境。"
+      },
+      {
+        "question": "降噪效果怎么样？",
+        "answer": "通勤地铁和办公室空调噪声抑制比较明显，人声降噪属于中等水平。"
+      }
+    ]
+  },
+  {
+    "id": "P1002",
+    "name": "MateTab Air 学习平板",
+    "brand": "MateTab",
+    "category": "平板电脑",
+    "price": 1899,
+    "audience": ["大学生", "考研用户", "网课用户"],
+    "features": ["11 英寸护眼屏", "手写笔适配", "分屏笔记", "7600mAh 电池", "四扬声器"],
+    "specs": {
+      "battery": "约 12 小时在线视频播放",
+      "storage": "8GB + 128GB",
+      "screen": "2.5K 护眼屏，支持低蓝光模式",
+      "accessory": "兼容磁吸键盘和主动式手写笔"
+    },
+    "faq": [
+      {
+        "question": "适合记笔记吗？",
+        "answer": "支持主动式手写笔和分屏笔记，适合课堂记录、PDF 批注和网课学习。"
+      },
+      {
+        "question": "能不能玩大型游戏？",
+        "answer": "主打学习和轻办公，休闲游戏没问题，但不适合长时间高画质大型游戏。"
+      }
+    ]
+  },
+  {
+    "id": "P1003",
+    "name": "FreshGo 智能空气炸锅 5L",
+    "brand": "FreshGo",
+    "category": "厨房小电",
+    "price": 329,
+    "audience": ["租房用户", "小家庭", "健身人群"],
+    "features": ["5L 大容量", "可视化窗口", "低油烹饪", "一键菜单", "不粘炸篮"],
+    "specs": {
+      "capacity": "5L",
+      "power": "1500W",
+      "cleaning": "炸篮可拆卸，支持洗碗机",
+      "programs": "薯条、鸡翅、蛋挞、红薯等 8 种菜单"
+    },
+    "faq": [
+      {
+        "question": "清洗方便吗？",
+        "answer": "炸篮是不粘涂层，可拆卸清洗，油污较重时建议先浸泡。"
+      },
+      {
+        "question": "第一次使用有味道吗？",
+        "answer": "新机首次加热可能有轻微塑料味，空烤清洁后会明显减轻。"
+      }
+    ]
+  },
+  {
+    "id": "P1004",
+    "name": "CleanBot S7 扫拖机器人",
+    "brand": "CleanBot",
+    "category": "生活电器",
+    "price": 2499,
+    "audience": ["养宠家庭", "上班族", "大户型用户"],
+    "features": ["激光导航", "自动集尘", "电控水箱", "地毯识别", "App 分区清扫"],
+    "specs": {
+      "suction": "5200Pa",
+      "battery": "5200mAh，约 180 分钟续航",
+      "dust_collection": "自动集尘基站，约 45 天免倒垃圾",
+      "navigation": "LDS 激光建图，支持多楼层地图"
+    },
+    "faq": [
+      {
+        "question": "宠物毛发清理效果好吗？",
+        "answer": "5200Pa 吸力和主刷防缠绕设计对宠物毛发比较友好，长毛仍建议定期清理滚刷。"
+      },
+      {
+        "question": "可以拖地吗？",
+        "answer": "支持电控水箱和分区拖地，适合日常维护，顽固污渍仍需人工处理。"
+      }
+    ]
+  },
+  {
+    "id": "P1005",
+    "name": "CloudBook 14 轻薄笔记本",
+    "brand": "CloudBook",
+    "category": "笔记本电脑",
+    "price": 4599,
+    "audience": ["程序员学生", "办公用户", "差旅人群"],
+    "features": ["14 英寸 2.8K 屏", "1.3kg 机身", "16GB 内存", "1TB SSD", "65W 快充"],
+    "specs": {
+      "cpu": "标压 8 核处理器",
+      "memory": "16GB LPDDR5",
+      "storage": "1TB PCIe SSD",
+      "battery": "70Wh，约 10 小时办公续航"
+    },
+    "faq": [
+      {
+        "question": "适合写代码吗？",
+        "answer": "16GB 内存和 1TB SSD 足够完成课程项目、轻量开发和常见 IDE 使用。"
+      },
+      {
+        "question": "散热表现如何？",
+        "answer": "日常办公比较安静，长时间编译或渲染时风扇声音会明显增加。"
+      }
+    ]
+  }
+]

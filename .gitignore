@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Environment and local runtime state
+.env
+.env.*
+!.env.example
+.retailmind/
+*.sqlite
+*.sqlite3
+*.db
+*.log
+
+# Frontend dependencies and build output
+node_modules/
+coverage/
+.parcel-cache/
+.vite/
+dist/
+
+# IDE and OS files
+.idea/
+.vs/
+.vscode/
+.DS_Store
+Thumbs.db

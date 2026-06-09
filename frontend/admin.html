@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RetailMind 后台管理</title>
+    <link rel="stylesheet" href="/admin.css" />
+  </head>
+  <body>
+    <div class="admin-shell">
+      <aside class="sidebar" aria-label="后台导航">
+        <a class="brand" href="/admin.html" aria-label="RetailMind 后台首页">
+          <span class="brand-mark">RM</span>
+          <span>
+            <strong>RetailMind</strong>
+            <small>AI Service Console</small>
+          </span>
+        </a>
+
+        <nav class="nav">
+          <button class="nav-item active" type="button" data-view="overview">运行总览</button>
+          <button class="nav-item" type="button" data-view="knowledge">知识库管理</button>
+          <button class="nav-item" type="button" data-view="business">业务系统</button>
+          <button class="nav-item" type="button" data-view="tools">Agent 与工具</button>
+          <button class="nav-item" type="button" data-view="governance">治理观测</button>
+          <button class="nav-item" type="button" data-view="evaluation">RAG 评估</button>
+          <button class="nav-item" type="button" data-view="external">外部数据</button>
+        </nav>
+
+        <section class="operator-box" aria-label="管理上下文">
+          <label>
+            <span>租户</span>
+            <input id="tenantInput" autocomplete="off" />
+          </label>
+          <label>
+            <span>操作者</span>
+            <input id="userInput" autocomplete="off" />
+          </label>
+          <label>
+            <span>API Key</span>
+            <input id="apiKeyInput" autocomplete="off" type="password" placeholder="本地演示可留空" />
+          </label>
+          <button id="saveContextButton" type="button">保存上下文</button>
+        </section>
+
+        <a class="customer-link" href="/">打开用户客服端</a>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p id="viewEyebrow">Enterprise AI Ops</p>
+            <h1 id="viewTitle">运行总览</h1>
+          </div>
+          <div class="top-actions">
+            <span id="statusPill" class="status-pill">检查中</span>
+            <button id="refreshButton" class="secondary" type="button">刷新</button>
+          </div>
+        </header>
+
+        <section id="notice" class="notice" hidden></section>
+
+        <section id="overviewView" class="view active">
+          <div id="kpiGrid" class="kpi-grid"></div>
+          <div class="layout two-col">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>系统运行状态</h2>
+                  <p>模型、向量库、重排器与企业治理策略</p>
+                </div>
+              </div>
+              <div id="runtimeGrid" class="info-grid"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>商品与检索链路</h2>
+                  <p>当前知识库商品组合和 RAG 管线状态</p>
+                </div>
+              </div>
+              <div id="portfolioList" class="portfolio-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="knowledgeView" class="view">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>知识库管理</h2>
+                <p>商品资料、FAQ、评论和知识切片统一入库</p>
+              </div>
+              <button id="rebuildButton" type="button">重建索引</button>
+            </div>
+            <div id="knowledgeStats" class="metric-row"></div>
+            <form id="knowledgeImportForm" class="knowledge-import-form">
+              <div class="form-grid">
+                <input id="knowledgeTitleInput" placeholder="知识标题，例如 AuroraBuds 售后政策" />
+                <input id="knowledgeSourceInput" placeholder="来源，例如 企业FAQ / 飞书文档 / 运营手册" />
+                <select id="knowledgeTypeSelect" aria-label="知识类型">
+                  <option value="text">txt / md</option>
+                  <option value="json">json</option>
+                  <option value="csv">csv</option>
+                </select>
+                <input id="knowledgeProductInput" placeholder="商品 ID，可选" />
+              </div>
+              <textarea id="knowledgeContentInput" rows="5" placeholder="粘贴外部知识内容，导入后会切分、入库并重建检索索引"></textarea>
+              <button type="submit">导入外部知识</button>
+            </form>
+            <div id="jobList" class="table-list"></div>
+            <div id="documentList" class="table-list"></div>
+          </div>
+        </section>
+
+        <section id="businessView" class="view">
+          <div class="layout two-col">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>订单与物流</h2>
+                  <p>模拟企业订单系统、物流系统和地址变更记录</p>
+                </div>
+              </div>
+              <div id="orderList" class="table-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>CRM 与售后</h2>
+                  <p>用户画像、退款申请和工单数据</p>
+                </div>
+              </div>
+              <div id="crmList" class="table-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="toolsView" class="view">
+          <div class="layout two-col">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Agent 工具注册表</h2>
+                  <p>MCP 风格工具、Function Calling 和业务系统操作</p>
+                </div>
+              </div>
+              <div id="toolList" class="table-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>最近审计事件</h2>
+                  <p>对话、索引重建、公开数据导入等关键操作留痕</p>
+                </div>
+              </div>
+              <div id="auditList" class="table-list"></div>
+            </section>
+          </div>
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Agent 执行链路</h2>
+                <p>工具调用日志、会话追踪和可审计 ReAct 步骤</p>
+              </div>
+            </div>
+            <form id="sessionTraceForm" class="inline-form trace-form">
+              <input id="traceSessionInput" placeholder="输入 session_id 查看完整链路" />
+              <button type="submit">查询会话</button>
+            </form>
+            <div class="layout two-col">
+              <div id="toolLogList" class="table-list"></div>
+              <div id="sessionTraceList" class="table-list"></div>
+            </div>
+          </section>
+        </section>
+
+        <section id="governanceView" class="view">
+          <div id="governanceStats" class="kpi-grid"></div>
+          <div class="layout two-col">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>RBAC 权限矩阵</h2>
+                  <p>角色、权限与 API action 映射</p>
+                </div>
+              </div>
+              <div id="rbacList" class="table-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>请求指标</h2>
+                  <p>错误率、延迟、慢请求与近期失败</p>
+                </div>
+              </div>
+              <div id="metricsList" class="table-list"></div>
+            </section>
+          </div>
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>审计与 Trace</h2>
+                <p>按租户、用户、Action、状态或 Session 过滤请求链路</p>
+              </div>
+            </div>
+            <form id="auditFilterForm" class="filter-form">
+              <input id="auditTenantInput" placeholder="tenant_id" />
+              <input id="auditUserInput" placeholder="user_id" />
+              <input id="auditActionInput" placeholder="action，例如 chat" />
+              <select id="auditStatusSelect" aria-label="状态">
+                <option value="">全部状态</option>
+                <option value="ok">ok</option>
+                <option value="error">error</option>
+                <option value="not_found">not_found</option>
+              </select>
+              <input id="auditSessionInput" placeholder="session_id" />
+              <button type="submit">筛选</button>
+            </form>
+            <div class="layout two-col">
+              <div id="auditDeepList" class="table-list"></div>
+              <div id="opsTraceList" class="table-list"></div>
+            </div>
+          </section>
+        </section>
+
+        <section id="evaluationView" class="view">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>RAG 效果评估</h2>
+                <p>命中率、答案忠实度、来源覆盖率和失败案例</p>
+              </div>
+              <button id="runEvalButton" class="secondary" type="button">重新加载</button>
+            </div>
+            <div id="evalStats" class="metric-row"></div>
+            <div id="evalCases" class="table-list"></div>
+          </div>
+        </section>
+
+        <section id="externalView" class="view">
+          <div class="layout two-col">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>公开数据源</h2>
+                  <p>通过后端 API/MCP 接入外部真实公开数据</p>
+                </div>
+              </div>
+              <div id="sourceList" class="table-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>搜索与导入</h2>
+                  <p>导入结果进入当前运行时知识库并重建索引</p>
+                </div>
+              </div>
+              <form id="publicSearchForm" class="inline-form">
+                <select id="sourceSelect" aria-label="数据源"></select>
+                <input id="publicQueryInput" placeholder="输入公开商品关键词，例如 milk 或 coffee" />
+                <button type="submit">搜索</button>
+              </form>
+              <div id="publicResultList" class="table-list"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/admin.js"></script>
+  </body>
+</html>

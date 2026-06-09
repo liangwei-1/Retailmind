@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RetailMind</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">R</div>
+          <div>
+            <h1>RetailMind</h1>
+            <p>电商 LLM 智能分析台</p>
+          </div>
+        </div>
+        <div class="side-section">
+          <div class="section-title">商品库</div>
+          <div id="productList" class="product-list"></div>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar hero-panel">
+          <div class="hero-copy">
+            <div id="activeProductName" class="eyebrow">加载中</div>
+            <h2 id="activeProductTitle">商品智能工作台</h2>
+            <p>面向电商客服、运营洞察和商品推荐的 RAG + Agent AI 应用。</p>
+          </div>
+          <div class="status-strip">
+            <span id="sessionStatus">Session: -</span>
+            <span id="llmStatus">LLM: checking</span>
+            <span id="reviewCount">0 reviews</span>
+          </div>
+        </header>
+
+        <nav class="tabs" aria-label="工作区">
+          <button class="tab active" data-view="chat">问答</button>
+          <button class="tab" data-view="insights">评论洞察</button>
+          <button class="tab" data-view="recommend">语义推荐</button>
+          <button class="tab" data-view="graph">知识图谱</button>
+          <button class="tab" data-view="analyze">文本分析</button>
+          <button class="tab" data-view="eval">RAG 评估</button>
+          <button class="tab" data-view="knowledge">知识库</button>
+          <button class="tab" data-view="enterprise">企业控制台</button>
+        </nav>
+
+        <section id="chatView" class="view active">
+          <div class="chat-layout">
+            <div class="panel chat-panel">
+              <div class="chat-heading">
+                <div>
+                  <h3>智能对话</h3>
+                  <p>自动识别意图，检索商品知识库，并生成可溯源回答。</p>
+                </div>
+                <div class="live-indicator">RAG Online</div>
+              </div>
+              <div id="chatMessages" class="chat-messages"></div>
+              <div class="quick-prompts" aria-label="快捷问题">
+                <button type="button" data-prompt="这款商品适合学生吗？请结合评论说明理由。">学生适配</button>
+                <button type="button" data-prompt="用户反馈里有哪些主要优点和风险？">优缺点摘要</button>
+                <button type="button" data-prompt="如果出现断连或售后问题，应该怎么处理？">售后建议</button>
+              </div>
+              <form id="chatForm" class="input-row">
+                <input
+                  id="chatInput"
+                  autocomplete="off"
+                  placeholder="问：这款商品适合学生吗？降噪、续航、售后怎么样？"
+                />
+                <button type="submit">发送</button>
+              </form>
+            </div>
+            <div class="panel evidence-panel">
+              <div class="panel-header">
+                <h3>Agent 流程</h3>
+                <span id="intentBadge">意图</span>
+              </div>
+              <div id="agentSummary" class="agent-summary">等待提问</div>
+              <div id="agentSteps" class="agent-steps"></div>
+              <div class="panel-header compact">
+                <h3>RAG 指标</h3>
+              </div>
+              <div id="ragMetrics" class="rag-metrics"></div>
+              <div class="panel-header compact">
+                <h3>检索证据</h3>
+              </div>
+              <div id="sourceList" class="source-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="insightsView" class="view">
+          <div class="metrics-grid">
+            <div class="metric">
+              <span>平均评分</span>
+              <strong id="avgRating">-</strong>
+            </div>
+            <div class="metric">
+              <span>评论数量</span>
+              <strong id="insightCount">-</strong>
+            </div>
+            <div class="metric">
+              <span>正向反馈</span>
+              <strong id="positiveCount">-</strong>
+            </div>
+            <div class="metric">
+              <span>负向反馈</span>
+              <strong id="negativeCount">-</strong>
+            </div>
+          </div>
+          <div class="insight-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>方面级观点</h3>
+              </div>
+              <div id="aspectBars" class="bar-list"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3>优缺点摘要</h3>
+              </div>
+              <div class="two-column">
+                <div>
+                  <h4>用户喜欢</h4>
+                  <ul id="prosList"></ul>
+                </div>
+                <div>
+                  <h4>需要关注</h4>
+                  <ul id="consList"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="recommendView" class="view">
+          <div class="panel">
+            <form id="recommendForm" class="input-row">
+              <input
+                id="recommendInput"
+                autocomplete="off"
+                value="想要一款适合学生、续航久、价格不要太高的设备"
+              />
+              <button type="submit">推荐</button>
+            </form>
+            <div id="recommendResults" class="recommend-results"></div>
+          </div>
+        </section>
+
+        <section id="graphView" class="view">
+          <div class="panel graph-panel">
+            <div class="panel-header">
+              <h3>商品知识图谱</h3>
+              <span id="graphMeta">nodes / edges</span>
+            </div>
+            <svg id="graphSvg" viewBox="0 0 900 500" role="img" aria-label="商品知识图谱"></svg>
+          </div>
+        </section>
+
+        <section id="analyzeView" class="view">
+          <div class="analysis-layout">
+            <div class="panel">
+              <form id="analyzeForm">
+                <label for="analysisInput">输入一条评论或用户问题</label>
+                <textarea id="analysisInput">这款耳机降噪不错，通勤很舒服，但是右耳偶尔断连，想问售后怎么处理。</textarea>
+                <button type="submit">分析</button>
+              </form>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3>分析结果</h3>
+              </div>
+              <pre id="analysisResult"></pre>
+            </div>
+          </div>
+        </section>
+
+        <section id="evalView" class="view">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>RAG 评估报告</h3>
+              <button id="runEvalButton" type="button">运行评估</button>
+            </div>
+            <div id="evalSummary" class="eval-summary"></div>
+            <div id="evalResults" class="eval-results"></div>
+          </div>
+        </section>
+
+        <section id="knowledgeView" class="view">
+          <div class="knowledge-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>知识库状态</h3>
+                <button id="rebuildIndexButton" type="button">重建索引</button>
+              </div>
+              <div id="healthPanel" class="health-grid"></div>
+              <div id="rebuildResult" class="source-list"></div>
+              <div class="panel-header compact">
+                <h3>公开数据接入</h3>
+              </div>
+              <form id="publicDataForm" class="input-row">
+                <input id="publicDataInput" autocomplete="off" value="chocolate" />
+                <button type="submit">搜索</button>
+              </form>
+              <div id="publicSources" class="source-list"></div>
+              <div id="publicResults" class="source-list"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3>文档切片</h3>
+                <span id="documentCount">0 docs</span>
+              </div>
+              <div id="documentList" class="document-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="enterpriseView" class="view">
+          <div class="enterprise-layout">
+            <div class="panel enterprise-command">
+              <div class="panel-header">
+                <h3>企业运行视图</h3>
+                <button id="refreshEnterpriseButton" type="button">刷新</button>
+              </div>
+              <form id="enterpriseContextForm" class="enterprise-context">
+                <input id="tenantInput" autocomplete="off" placeholder="租户：demo" />
+                <input id="userInput" autocomplete="off" placeholder="用户：operator" />
+                <input id="apiKeyInput" autocomplete="off" type="password" placeholder="API Key（可选）" />
+                <button type="submit">应用</button>
+              </form>
+              <div id="enterpriseSummary" class="enterprise-summary"></div>
+              <div class="panel-header compact">
+                <h3>安全与策略</h3>
+              </div>
+              <div id="enterprisePolicy" class="policy-grid"></div>
+              <div class="panel-header compact">
+                <h3>租户与用量</h3>
+              </div>
+              <div id="enterpriseUsage" class="usage-grid"></div>
+            </div>
+            <div class="panel audit-panel">
+              <div class="panel-header">
+                <h3>审计日志</h3>
+                <span id="auditCount">0 events</span>
+              </div>
+              <div id="auditList" class="audit-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/main.js"></script>
+  </body>
+</html>

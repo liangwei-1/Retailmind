@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RetailMind 智能客服</title>
+    <link rel="stylesheet" href="/customer.css" />
+  </head>
+  <body>
+    <main class="service-page">
+      <section class="chat-card">
+        <header class="chat-header">
+          <div class="agent-avatar">RM</div>
+          <div>
+            <h1>RetailMind 智能客服</h1>
+            <p>官方客服在线，为你解答商品、推荐、售后与使用问题</p>
+          </div>
+          <span id="serviceState" class="state-pill">智能接待中</span>
+        </header>
+
+        <section class="context-strip">
+          <div>
+            <span>当前咨询商品</span>
+            <select id="productSelect"></select>
+          </div>
+          <div>
+            <span>服务单号</span>
+            <strong id="orderId">RM202605060001</strong>
+          </div>
+          <div>
+            <span>会话</span>
+            <strong id="sessionId">-</strong>
+          </div>
+        </section>
+
+        <section id="productCard" class="product-card"></section>
+
+        <section id="chatMessages" class="messages" aria-live="polite"></section>
+
+        <section class="quick-services" aria-label="快捷服务">
+          <button type="button" data-prompt="这款商品适合学生通勤吗？">适合学生吗</button>
+          <button type="button" data-prompt="这款商品有哪些主要优点和风险？">优缺点</button>
+          <button type="button" data-prompt="如果耳机断连应该怎么处理？">故障处理</button>
+          <button type="button" data-prompt="给我推荐一款适合学生通勤的耳机">帮我推荐</button>
+          <button type="button" data-prompt="我想转人工客服处理这个问题">转人工</button>
+        </section>
+
+        <form id="chatForm" class="composer">
+          <input id="chatInput" autocomplete="off" placeholder="请输入你想咨询的问题" />
+          <button type="submit">发送</button>
+        </form>
+      </section>
+
+      <aside class="detail-drawer" aria-label="回答详情">
+        <details open>
+          <summary>服务进度</summary>
+          <div id="agentSummary" class="summary-box">等待问题</div>
+          <div id="agentSteps" class="step-list"></div>
+        </details>
+        <details>
+          <summary>回答依据</summary>
+          <div id="sourceList" class="source-list"></div>
+        </details>
+      </aside>
+    </main>
+
+    <script src="/customer.js"></script>
+  </body>
+</html>

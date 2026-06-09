@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RetailMind Enterprise</title>
+    <meta http-equiv="refresh" content="0; url=/customer.html" />
+    <script>
+      window.location.replace("/customer.html");
+    </script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar" aria-label="主导航">
+        <div class="brand">
+          <div class="brand-mark">RM</div>
+          <div>
+            <h1>RetailMind</h1>
+            <p>Enterprise AI Console</p>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <div class="nav-label">用户入口</div>
+          <button class="nav-item active" data-view="copilot">智能客服</button>
+          <div class="nav-label">后台管理</div>
+          <button class="nav-item" data-view="console">运营总览</button>
+          <button class="nav-item" data-view="products">商品洞察</button>
+          <button class="nav-item" data-view="knowledge">知识库</button>
+          <button class="nav-item" data-view="evaluation">RAG 评估</button>
+          <button class="nav-item" data-view="admin">企业治理</button>
+        </nav>
+
+        <div class="sidebar-block">
+          <label for="productSelect">当前商品</label>
+          <select id="productSelect"></select>
+        </div>
+
+        <div class="sidebar-status">
+          <div>
+            <span>Session</span>
+            <strong id="sessionStatus">-</strong>
+          </div>
+          <div>
+            <span>Runtime</span>
+            <strong id="runtimeStatus">checking</strong>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p id="contextLabel" class="eyebrow">Retail AI Platform</p>
+            <h2 id="pageTitle">运营总览</h2>
+          </div>
+          <div class="top-actions">
+            <button id="refreshButton" type="button" class="secondary">刷新</button>
+            <button id="rebuildButton" type="button">重建索引</button>
+          </div>
+        </header>
+
+        <section id="consoleView" class="view">
+          <div class="backend-banner">
+            <div>
+              <span>后台数据中心</span>
+              <strong>商品、知识库、评估和治理数据仅在后台查看</strong>
+            </div>
+            <p>用户侧保持沉浸式问答体验，后台侧负责数据观测、索引管理和企业治理。</p>
+          </div>
+          <div id="kpiGrid" class="kpi-grid"></div>
+          <div class="split">
+            <section class="panel">
+              <div class="panel-title">
+                <h3>商品组合</h3>
+                <span id="productCount">0 products</span>
+              </div>
+              <div id="portfolioList" class="portfolio-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-title">
+                <h3>Agent 与检索链路</h3>
+              </div>
+              <div id="pipelineList" class="pipeline-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="copilotView" class="view">
+          <div class="service-shell">
+            <aside class="service-context">
+              <div class="service-store">
+                <div class="service-avatar">RM</div>
+                <div>
+                  <strong>RetailMind 官方客服</strong>
+                  <p>智能接待中，复杂问题可转人工</p>
+                </div>
+              </div>
+
+              <section class="service-card">
+                <div class="service-card-title">
+                  <span>正在咨询</span>
+                  <strong id="serviceProductName">-</strong>
+                </div>
+                <div id="serviceProductMeta" class="service-meta">-</div>
+                <div id="serviceProductTags" class="service-tags"></div>
+              </section>
+
+              <section class="service-card">
+                <div class="service-card-title">
+                  <span>订单信息</span>
+                  <strong id="serviceOrderId">RM202605060001</strong>
+                </div>
+                <div class="order-line">
+                  <span>服务状态</span>
+                  <strong id="serviceStatus">智能客服接待中</strong>
+                </div>
+                <div class="order-line">
+                  <span>售后保障</span>
+                  <strong>7 天无理由 / 一年质保</strong>
+                </div>
+              </section>
+
+              <section class="service-card">
+                <div class="service-card-title">
+                  <span>常用服务</span>
+                </div>
+                <div class="service-actions">
+                  <button type="button" data-prompt="这款商品适合学生通勤吗？">商品咨询</button>
+                  <button type="button" data-prompt="这款商品有哪些售后风险？">售后风险</button>
+                  <button type="button" data-prompt="如果耳机断连应该怎么处理？">故障处理</button>
+                  <button type="button" data-prompt="我想转人工客服处理这个问题">转人工</button>
+                </div>
+              </section>
+            </aside>
+
+            <section class="service-chat">
+              <div class="service-chat-head">
+                <div>
+                  <h3>RetailMind 智能客服</h3>
+                  <p>24 小时在线，优先基于商品、评论和 FAQ 回答</p>
+                </div>
+                <div class="service-head-actions">
+                  <span id="intentBadge" class="badge">待提问</span>
+                  <button type="button" class="secondary" data-prompt="我想转人工客服">人工客服</button>
+                </div>
+              </div>
+
+              <div id="chatMessages" class="chat-messages service-messages"></div>
+
+              <div class="prompt-row service-prompts">
+                <button type="button" data-prompt="给我推荐一款适合学生通勤的耳机">推荐耳机</button>
+                <button type="button" data-prompt="这款商品和同价位耳机相比优势是什么？">对比优势</button>
+                <button type="button" data-prompt="最近卖得最火的耳机是哪款？">热销趋势</button>
+                <button type="button" data-prompt="你是什么模型">模型状态</button>
+              </div>
+
+              <form id="chatForm" class="compose service-compose">
+                <input id="chatInput" autocomplete="off" placeholder="问客服：商品、售后、物流、推荐都可以" />
+                <button type="submit">发送</button>
+              </form>
+            </section>
+
+            <aside class="service-detail">
+              <details open>
+                <summary>服务进度</summary>
+                <div id="agentSummary" class="agent-summary">等待问题</div>
+                <div id="agentSteps" class="step-list"></div>
+              </details>
+
+              <details>
+                <summary>回答依据</summary>
+                <div id="ragMetrics" class="metric-list"></div>
+                <div id="sourceList" class="source-list service-source-list"></div>
+              </details>
+
+              <details>
+                <summary>系统调用链</summary>
+                <div id="supervisorTrace" class="trace-list"></div>
+                <div id="compliancePanel" class="compliance-panel"></div>
+              </details>
+            </aside>
+          </div>
+        </section>
+
+        <section id="productsView" class="view">
+          <div class="split">
+            <section class="panel">
+              <div class="panel-title">
+                <h3>评论洞察</h3>
+                <span id="insightMeta">-</span>
+              </div>
+              <div id="insightKpis" class="mini-grid"></div>
+              <div id="aspectBars" class="bar-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-title">
+                <h3>语义推荐</h3>
+              </div>
+              <form id="recommendForm" class="stack-form">
+                <input id="recommendInput" autocomplete="off" value="适合学生、通勤、续航久、价格适中的耳机" />
+                <button type="submit">生成推荐</button>
+              </form>
+              <div id="recommendResults" class="result-list"></div>
+            </section>
+          </div>
+          <section class="panel graph-panel">
+            <div class="panel-title">
+              <h3>知识图谱</h3>
+              <span id="graphMeta">0 nodes / 0 edges</span>
+            </div>
+            <svg id="graphSvg" viewBox="0 0 960 420" role="img" aria-label="商品知识图谱"></svg>
+          </section>
+        </section>
+
+        <section id="knowledgeView" class="view">
+          <div class="split">
+            <section class="panel">
+              <div class="panel-title">
+                <h3>索引状态</h3>
+              </div>
+              <div id="healthPanel" class="mini-grid"></div>
+              <div id="rebuildResult" class="notice"></div>
+
+              <div class="panel-title compact">
+                <h3>公开数据接入</h3>
+              </div>
+              <form id="publicDataForm" class="stack-form">
+                <input id="publicDataInput" autocomplete="off" value="chocolate" />
+                <button type="submit">搜索公开商品</button>
+              </form>
+              <div id="publicSources" class="source-list compact-list"></div>
+              <div id="publicResults" class="source-list compact-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-title">
+                <h3>文档切片</h3>
+                <span id="documentCount">0 docs</span>
+              </div>
+              <div id="documentList" class="document-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="evaluationView" class="view">
+          <section class="panel">
+            <div class="panel-title">
+              <h3>RAG 评估报告</h3>
+              <button id="runEvalButton" type="button">运行评估</button>
+            </div>
+            <div id="evalSummary" class="mini-grid"></div>
+            <div id="evalResults" class="result-list"></div>
+          </section>
+        </section>
+
+        <section id="adminView" class="view">
+          <div class="split">
+            <section class="panel">
+              <div class="panel-title">
+                <h3>企业治理</h3>
+              </div>
+              <form id="adminContextForm" class="admin-form">
+                <input id="tenantInput" autocomplete="off" placeholder="Tenant: demo" />
+                <input id="userInput" autocomplete="off" placeholder="User: operator" />
+                <input id="apiKeyInput" type="password" autocomplete="off" placeholder="API Key" />
+                <button type="submit">应用上下文</button>
+              </form>
+              <div id="enterpriseSummary" class="kpi-grid"></div>
+              <div id="enterprisePolicy" class="policy-grid"></div>
+              <div class="panel-title compact">
+                <h3>MCP 风格工具层</h3>
+              </div>
+              <div id="toolRegistry" class="tool-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-title">
+                <h3>审计与用量</h3>
+                <span id="auditCount">0 events</span>
+              </div>
+              <div id="enterpriseUsage" class="usage-list"></div>
+              <div id="auditList" class="audit-list"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/main.js"></script>
+  </body>
+</html>

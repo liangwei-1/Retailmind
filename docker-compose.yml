@@ -1,0 +1,77 @@
+services:
+  retailmind:
+    build: .
+    depends_on:
+      - mysql
+      - redis
+    ports:
+      - "8000:8000"
+    environment:
+      RETAILMIND_VECTOR_BACKEND: "${RETAILMIND_VECTOR_BACKEND:-qdrant}"
+      RETAILMIND_CHROMA_DIR: "/app/.retailmind/chroma"
+      RETAILMIND_QDRANT_PATH: "/app/.retailmind/qdrant"
+      RETAILMIND_EMBEDDING_BACKEND: "${RETAILMIND_EMBEDDING_BACKEND:-bge-m3}"
+      RETAILMIND_EMBEDDING_MODEL: "${RETAILMIND_EMBEDDING_MODEL:-BAAI/bge-m3}"
+      RETAILMIND_RERANKER_BACKEND: "${RETAILMIND_RERANKER_BACKEND:-bge-reranker}"
+      RETAILMIND_RERANKER_MODEL: "${RETAILMIND_RERANKER_MODEL:-BAAI/bge-reranker-v2-m3}"
+      RETAILMIND_LLM_BASE_URL: "${RETAILMIND_LLM_BASE_URL:-https://api.deepseek.com/v1}"
+      RETAILMIND_LLM_API_KEY: "${RETAILMIND_LLM_API_KEY:-}"
+      RETAILMIND_LLM_MODEL: "${RETAILMIND_LLM_MODEL:-deepseek-chat}"
+      RETAILMIND_REQUIRE_AUTH: "${RETAILMIND_REQUIRE_AUTH:-false}"
+      RETAILMIND_API_KEYS: "${RETAILMIND_API_KEYS:-}"
+      RETAILMIND_DEFAULT_TENANT: "${RETAILMIND_DEFAULT_TENANT:-demo}"
+      RETAILMIND_RATE_LIMIT_PER_MINUTE: "${RETAILMIND_RATE_LIMIT_PER_MINUTE:-120}"
+      RETAILMIND_AUDIT_RETENTION: "${RETAILMIND_AUDIT_RETENTION:-200}"
+      RETAILMIND_PII_REDACTION: "${RETAILMIND_PII_REDACTION:-true}"
+      RETAILMIND_SOURCE_REQUIRED: "${RETAILMIND_SOURCE_REQUIRED:-true}"
+      RETAILMIND_OFFLINE_FALLBACK: "${RETAILMIND_OFFLINE_FALLBACK:-true}"
+      RETAILMIND_PUBLIC_DATA_IMPORT: "${RETAILMIND_PUBLIC_DATA_IMPORT:-true}"
+      RETAILMIND_MYSQL_ENABLED: "${RETAILMIND_MYSQL_ENABLED:-true}"
+      RETAILMIND_MYSQL_HOST: "${RETAILMIND_MYSQL_HOST:-mysql}"
+      RETAILMIND_MYSQL_PORT: "${RETAILMIND_MYSQL_PORT:-3306}"
+      RETAILMIND_MYSQL_DATABASE: "${RETAILMIND_MYSQL_DATABASE:-retailmind}"
+      RETAILMIND_MYSQL_USER: "${RETAILMIND_MYSQL_USER:-retailmind}"
+      RETAILMIND_MYSQL_PASSWORD: "${RETAILMIND_MYSQL_PASSWORD:-retailmind123}"
+      RETAILMIND_REDIS_ENABLED: "${RETAILMIND_REDIS_ENABLED:-true}"
+      RETAILMIND_REDIS_HOST: "${RETAILMIND_REDIS_HOST:-redis}"
+      RETAILMIND_REDIS_PORT: "${RETAILMIND_REDIS_PORT:-6379}"
+      RETAILMIND_REDIS_DB: "${RETAILMIND_REDIS_DB:-0}"
+      RETAILMIND_REDIS_PASSWORD: "${RETAILMIND_REDIS_PASSWORD:-}"
+    volumes:
+      - retailmind_chroma:/app/.retailmind
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5).read()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  mysql:
+    image: mysql:8.4
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-root123}"
+      MYSQL_DATABASE: "${RETAILMIND_MYSQL_DATABASE:-retailmind}"
+      MYSQL_USER: "${RETAILMIND_MYSQL_USER:-retailmind}"
+      MYSQL_PASSWORD: "${RETAILMIND_MYSQL_PASSWORD:-retailmind123}"
+    volumes:
+      - retailmind_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  retailmind_chroma:
+  retailmind_mysql:
