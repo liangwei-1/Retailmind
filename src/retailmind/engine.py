@@ -20,6 +20,7 @@ from .evaluation import evaluate_case, evaluate_rag
 from .enterprise import EnterpriseControlPlane, EnterpriseContext
 from .external_sources import PublicDataHub
 from .jobs import JobManager
+from .langchain_adapters import LangChainKnowledgeBase
 from .llm import LLMClient, build_grounded_messages
 from .nlp import (
     INTENT_CONFIGS,
@@ -55,6 +56,11 @@ class RetailMindEngine:
         self.documents = build_documents(self.products, self.reviews) + self.runtime_documents
         self.search_engine = HybridSearchEngine(self.documents)
         self.vector_engine = VectorSearchEngine(self.documents)
+        self.knowledge_base = LangChainKnowledgeBase(
+            self.documents,
+            self.search_engine,
+            self.vector_engine,
+        )
         self.reranker = Reranker()
         self.llm = LLMClient()
         self.conversations = ConversationStore(data_plane=self.runtime_data)
@@ -91,10 +97,11 @@ class RetailMindEngine:
             "llm_enabled": self.llm.enabled,
             "llm_model": self.llm.model if self.llm.enabled else "offline-baseline",
             "retrieval": {
-                "keyword_backend": "bm25",
+                "keyword_backend": "langchain-wrapped-bm25",
                 "vector_backend": self.vector_engine.backend_name,
                 "embedding": self.vector_engine.status()["embedding"],
                 "reranker": self.reranker.status()["active_backend"],
+                "langchain": self.knowledge_base.status(),
             },
             "enterprise": self.enterprise.config_report(),
             "runtime_data": self.runtime_data.status(),
@@ -349,7 +356,11 @@ class RetailMindEngine:
         graph_node_path: list[str] | None = None,
     ) -> dict[str, Any]:
         started = perf_counter()
-        risk_call = self.tools.risk_check(message, intent["intent"])
+        risk_call = self.tools.invoke_langchain_tool(
+            "risk_check",
+            query=message,
+            intent=intent["intent"],
+        )
         trace.record(
             "mcp.risk_check",
             started,
@@ -388,7 +399,13 @@ class RetailMindEngine:
         ):
             reason = "compliance_handoff" if not compliance_result.passed else "after_sale_follow_up"
             started = perf_counter()
-            ticket_call = self.tools.ticket_create(message, reason, session_id, product_id=product_id)
+            ticket_call = self.tools.invoke_langchain_tool(
+                "ticket_create",
+                query=message,
+                reason=reason,
+                session_id=session_id,
+                product_id=product_id,
+            )
             trace.record("mcp.ticket_create", started, ticket_id=ticket_call.output["ticket_id"])
             tool_calls.append(self.tools.serialize(ticket_call))
             if not compliance_result.passed:
@@ -651,8 +668,7 @@ class RetailMindEngine:
         self.product_map = index_by_id(self.products)
         self.reviews_by_product = self._group_reviews()
         self.documents = build_documents(self.products, self.reviews) + self.runtime_documents
-        self.search_engine = HybridSearchEngine(self.documents)
-        self.vector_engine = VectorSearchEngine(self.documents)
+        self._refresh_knowledge_base()
         self.reranker = Reranker()
         vector_result = self.vector_engine.rebuild(self.documents)
         return {
@@ -720,8 +736,7 @@ class RetailMindEngine:
             )
         self.runtime_documents.extend(imported)
         self.documents = build_documents(self.products, self.reviews) + self.runtime_documents
-        self.search_engine = HybridSearchEngine(self.documents)
-        self.vector_engine = VectorSearchEngine(self.documents)
+        self._refresh_knowledge_base()
         self.reranker = Reranker()
         vector_result = self.vector_engine.rebuild(self.documents)
         imported_payload = [
@@ -826,6 +841,7 @@ class RetailMindEngine:
     def tool_catalog(self) -> dict[str, Any]:
         return {
             "pattern": "mcp-style-tool-registry",
+            "tool_framework": self.tools.langchain_status(),
             "tools": self.tools.list_tools(),
             "mcp_backend_tools": [
                 {
@@ -1018,8 +1034,7 @@ class RetailMindEngine:
         self.product_map = index_by_id(self.products)
         self.reviews_by_product = self._group_reviews()
         self.documents = build_documents(self.products, self.reviews) + self.runtime_documents
-        self.search_engine = HybridSearchEngine(self.documents)
-        self.vector_engine = VectorSearchEngine(self.documents)
+        self._refresh_knowledge_base()
         self.reranker = Reranker()
         vector_result = self.vector_engine.rebuild(self.documents)
         return {
@@ -1037,8 +1052,11 @@ class RetailMindEngine:
         self, query: str, top_k: int = 6, product_id: str | None = None
     ) -> list[dict[str, Any]]:
         candidate_k = max(top_k * 4, 20)
-        keyword_hits = self.search_engine.search(query, top_k=candidate_k, product_id=product_id)
-        vector_hits = self.vector_engine.search(query, top_k=candidate_k, product_id=product_id)
+        keyword_hits, vector_hits = self.knowledge_base.retrieve_candidates(
+            query,
+            top_k=candidate_k,
+            product_id=product_id,
+        )
         merged = self._merge_retrieval(keyword_hits, vector_hits, candidate_k)
         return self.reranker.rerank(query, merged, top_k)
 
@@ -1152,6 +1170,15 @@ class RetailMindEngine:
         for review in self.reviews:
             grouped[review["product_id"]].append(review)
         return grouped
+
+    def _refresh_knowledge_base(self) -> None:
+        self.search_engine = HybridSearchEngine(self.documents)
+        self.vector_engine = VectorSearchEngine(self.documents)
+        self.knowledge_base = LangChainKnowledgeBase(
+            self.documents,
+            self.search_engine,
+            self.vector_engine,
+        )
 
     @staticmethod
     def _effective_product_scope(
@@ -1731,32 +1758,46 @@ class RetailMindEngine:
         calls: list[Any] = []
         if intent_name in {"order", "logistics", "refund", "address", "after_sale"}:
             started = perf_counter()
-            order_call = self.tools.order_query(resolved_order_id)
+            order_call = self.tools.invoke_langchain_tool("order_query", order_id=resolved_order_id)
             trace.record("tool.order_query", started, order_id=resolved_order_id, status=order_call.status)
             calls.append(order_call)
         if intent_name == "logistics":
             started = perf_counter()
-            call = self.tools.logistics_query(resolved_order_id)
+            call = self.tools.invoke_langchain_tool("logistics_query", order_id=resolved_order_id)
             trace.record("tool.logistics_query", started, order_id=resolved_order_id, status=call.status)
             calls.append(call)
         if intent_name == "refund" and execute_write_actions:
             started = perf_counter()
-            call = self.tools.refund_apply(resolved_order_id, message)
+            call = self.tools.invoke_langchain_tool(
+                "refund_apply",
+                order_id=resolved_order_id,
+                reason=message,
+            )
             trace.record("tool.refund_apply", started, order_id=resolved_order_id, status=call.status)
             calls.append(call)
         if intent_name == "address" and execute_write_actions:
             started = perf_counter()
-            call = self.tools.address_update(resolved_order_id, new_address=None)
+            call = self.tools.invoke_langchain_tool(
+                "address_update",
+                order_id=resolved_order_id,
+                new_address=None,
+            )
             trace.record("tool.address_update", started, order_id=resolved_order_id, status=call.status)
             calls.append(call)
         if intent_name in {"order", "after_sale"}:
             started = perf_counter()
-            call = self.tools.crm_profile("U10086")
+            call = self.tools.invoke_langchain_tool("crm_profile", user_id="U10086")
             trace.record("tool.crm_profile", started, user_id="U10086", status=call.status)
             calls.append(call)
         if intent_name == "after_sale" and product_id and execute_write_actions:
             started = perf_counter()
-            call = self.tools.ticket_create(message, "after_sale_case", session_id, product_id=product_id)
+            call = self.tools.invoke_langchain_tool(
+                "ticket_create",
+                query=message,
+                reason="after_sale_case",
+                session_id=session_id,
+                product_id=product_id,
+            )
             trace.record("tool.ticket_create", started, ticket_id=call.output["ticket_id"])
             calls.append(call)
         return calls

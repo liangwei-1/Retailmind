@@ -6,6 +6,7 @@ from typing import Any
 from uuid import uuid4
 
 from .business_systems import InMemoryBusinessSystems
+from .langchain_adapters import LangChainToolBridge, langchain_available
 
 
 @dataclass(frozen=True)
@@ -22,6 +23,7 @@ class RetailToolRegistry:
         self._tickets: dict[str, dict[str, Any]] = {}
         self._tool_logs: list[dict[str, Any]] = []
         self.business = InMemoryBusinessSystems()
+        self.langchain = LangChainToolBridge(self)
 
     def list_tools(self) -> list[dict[str, Any]]:
         return [
@@ -178,6 +180,22 @@ class RetailToolRegistry:
             if persisted:
                 return persisted
         return list(reversed(list(self._tickets.values())))
+
+    def langchain_status(self) -> dict[str, Any]:
+        return {
+            "enabled": langchain_available(),
+            "tool_type": "langchain_core.tools.StructuredTool" if langchain_available() else "fallback",
+            "tool_count": len(self.langchain.tools),
+        }
+
+    def invoke_langchain_tool(self, name: str, **arguments: Any) -> ToolCall:
+        payload = self.langchain.invoke(name, arguments)
+        return ToolCall(
+            name=str(payload.get("name", name)),
+            status=str(payload.get("status", "ok")),
+            input=dict(payload.get("input", {})),
+            output=dict(payload.get("output", {})),
+        )
 
     def record_tool_call(
         self,

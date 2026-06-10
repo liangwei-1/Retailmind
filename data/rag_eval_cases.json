@@ -1,27 +1,44 @@
 [
   {
-    "id": "case_earbuds_running",
-    "query": "这款耳机适合跑步吗？",
-    "product_id": "P1001",
-    "expected_product_id": "P1001",
-    "required_keywords": ["IP54", "跑步", "防水"]
+    "id": "case_phone_battery",
+    "query": "经常通勤刷视频，想要电池大和快充的手机，推荐哪款？",
+    "product_id": "D2001",
+    "expected_product_id": "D2001",
+    "required_keywords": ["6000mAh", "80W", "续航"]
   },
   {
-    "id": "case_tablet_student",
-    "query": "适合学生记笔记和上网课的设备推荐哪个？",
-    "expected_product_id": "P1002",
-    "required_keywords": ["学生", "笔记", "网课"]
+    "id": "case_camera_travel",
+    "query": "我旅行拍照比较多，需要防抖和长焦，哪款手机合适？",
+    "product_id": "D2002",
+    "expected_product_id": "D2002",
+    "required_keywords": ["长焦", "OIS", "旅行"]
   },
   {
-    "id": "case_clean_pet",
-    "query": "家里有猫，哪款清洁设备能处理毛发？",
-    "expected_product_id": "P1004",
-    "required_keywords": ["猫", "毛发", "集尘"]
+    "id": "case_gaming_phone",
+    "query": "长时间玩手游怕发热，有没有散热好的电竞手机？",
+    "product_id": "D2003",
+    "expected_product_id": "D2003",
+    "required_keywords": ["主动散热", "旁路充电", "144Hz"]
   },
   {
-    "id": "case_laptop_coding",
-    "query": "想买一台适合写代码的轻薄笔记本",
-    "expected_product_id": "P1005",
-    "required_keywords": ["写代码", "16GB", "SSD"]
+    "id": "case_student_laptop",
+    "query": "大学生想买轻薄本写代码和做课程作业，哪款合适？",
+    "product_id": "D2004",
+    "expected_product_id": "D2004",
+    "required_keywords": ["16GB", "512GB", "写代码"]
+  },
+  {
+    "id": "case_commute_earbuds",
+    "query": "坐地铁通勤想买降噪耳机，还要能轻微防水，推荐哪个？",
+    "product_id": "D2005",
+    "expected_product_id": "D2005",
+    "required_keywords": ["主动降噪", "IP54", "通勤"]
+  },
+  {
+    "id": "case_online_class_tablet",
+    "query": "孩子上网课需要护眼屏和平板家长管控，有合适的吗？",
+    "product_id": "D2006",
+    "expected_product_id": "D2006",
+    "required_keywords": ["护眼屏", "家长管控", "网课"]
   }
 ]
